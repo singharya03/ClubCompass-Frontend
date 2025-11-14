@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Extra-Curricular Clubs | ClubCompass</title>
+  <style>
+    :root{--card-bg:linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));}
+    body{margin:0;font-family:"Poppins",sans-serif;background:#050505;color:#fff;min-height:100vh;}
+    header{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:rgba(0,0,0,0.5);backdrop-filter:blur(6px);}
+    .header-left{display:flex;align-items:center;gap:12px;font-weight:700;}
+    .logo img{width:36px;height:36px;border-radius:6px;}
+    .controls{display:flex;gap:12px;align-items:center;}
+    .controls input{padding:8px 12px;border-radius:20px;border:none;width:260px;background:rgba(255,255,255,0.06);color:#fff;}
+    main{padding:24px;}
+    .section-title{font-size:18px;margin-bottom:12px;display:flex;align-items:center;gap:12px;}
+    .category{margin-top:28px;margin-bottom:8px;font-size:18px;font-weight:700;color:#fff;display:flex;align-items:center;gap:10px;}
+    .category small{color:rgba(255,255,255,0.6);font-weight:400;font-size:13px;}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;}
+    .card{background:var(--card-bg);border-radius:8px;overflow:hidden;position:relative;padding-bottom:8px;cursor:pointer;transition:transform .16s,box-shadow .16s;display:flex;flex-direction:column;justify-content:flex-end;min-height:240px;}
+    .card:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 16px 40px rgba(0,0,0,0.6);}
+    .poster{height:150px;background:linear-gradient(180deg,rgba(80,80,80,0.14),rgba(0,0,0,0.2));display:flex;align-items:center;justify-content:center;font-size:44px;color:rgba(255,255,255,0.9);font-weight:700;overflow:hidden;}
+    .poster img{width:100%;height:100%;object-fit:cover;display:block;}
+    .card-body{padding:12px;}
+    .club-name{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .club-sub{font-size:12px;color:rgba(255,255,255,0.7);margin-top:6px;}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.72);display:none;align-items:center;justify-content:center;z-index:60;padding:20px;}
+    .modal{width:100%;max-width:900px;background:linear-gradient(180deg,#0e0e0e,#080808);border-radius:12px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,0.8);color:#fff;max-height:90vh;overflow:auto;}
+    .modal .top{display:flex;gap:18px;align-items:flex-start}
+    .poster-lg{width:190px;height:120px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:36px;background:rgba(255,255,255,0.03);flex-shrink:0;overflow:hidden;}
+    .poster-lg img{width:100%;height:100%;object-fit:cover;display:block;border-radius:6px;}
+    .close-btn{background:transparent;border:1px solid rgba(255,255,255,0.08);color:white;padding:8px 14px;border-radius:10px;cursor:pointer}
+    .contacts{margin-top:12px;display:flex;gap:12px;flex-wrap:wrap}
+    .contact-card{background:rgba(255,255,255,0.03);padding:10px 12px;border-radius:8px;min-width:220px}
+    .hint { color: rgba(255,255,255,0.6); font-size:13px; margin-bottom:12px; }
+    @media(max-width:600px){ .controls input{width:140px} .poster{font-size:32px;height:130px} .card{min-height:200px} .category{font-size:16px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <div class="logo"><img src="logo.png" alt="logo"></div>
+      <div>ClubCompass — Extra-Curricular</div>
+    </div>
+
+    <div class="controls">
+      <input id="search" placeholder="Search clubs (e.g. 'Photography', 'ACM')" />
+      <button onclick="location.href='index.html'">Back</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="section-title">
+      <div style="font-size:16px;">Explore Extra-Curricular Clubs</div>
+      <div style="margin-left:auto;color:rgba(255,255,255,0.6);font-size:13px;">Source: BMSCE Extra-Curricular list (PDF).</div>
+    </div>
+
+
+    <!-- SOCIAL -->
+    <div class="category">Social Clubs <small>— outreach, service & community</small></div>
+    <div id="grid-social" class="grid" aria-live="polite"></div>
+
+    <!-- CULTURAL -->
+    <div class="category">Cultural Clubs <small>— arts, music, dance & performance</small></div>
+    <div id="grid-cultural" class="grid" aria-live="polite"></div>
+  </main>
+
+  <!-- Modal -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal" role="document">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div style="display:flex;gap:12px;align-items:center;">
+          <div id="modalPoster" class="poster-lg"></div>
+          <div>
+            <h2 id="modalTitle">Club Title</h2>
+            <div id="modalTagline" style="color:rgba(255,255,255,0.66);font-size:13px;margin-top:6px;">Short tagline</div>
+          </div>
+        </div>
+        <div><button id="closeModal" class="close-btn">Close</button></div>
+      </div>
+
+      <hr style="border:none;margin:12px 0;height:1px;background:rgba(255,255,255,0.04)">
+
+      <div class="top">
+        <div style="flex:1 1 60%;">
+          <h3 style="margin-top:0">Overview</h3>
+          <p id="modalOverview"></p>
+
+          <div style="margin-top:16px;">
+            <h3>Contacts</h3>
+            <div id="modalContacts" style="display:flex;gap:12px;flex-wrap:wrap"></div>
+          </div>
+        </div>
+
+        <div style="flex:1 1 35%;">
+          <h3>Quick Info</h3>
+          <p id="modalExtra" style="color:rgba(255,255,255,0.9)"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Social and Cultural clubs — descriptions pulled from uploaded PDF
+    const socialClubs = [
+      {id:"nss",name:"National Service Scheme (NSS)",tagline:"Social outreach & service",overview:"The NSS unit encourages social responsibility and community service. Members engage in welfare initiatives and volunteering activities, developing empathy, leadership, and teamwork.",faculty:{name:"—"},students:[]},
+      {id:"rotaract",name:"Rotaract Club of BMSCE",tagline:"Leadership & Community Service",overview:"The Rotaract club of BMSCE is focused on community service, professional development and international service; members engage in impactful activities that build leadership and contribute to positive change.",faculty:{name:"—"},students:[]},
+      {id:"leosatva",name:"Leo Satva",tagline:"Leadership & service (Lions-affiliated)",overview:"Affiliated with Lions Clubs International, promoting leadership, service and community engagement through volunteer projects.",faculty:{name:"—"},students:[]},
+      {id:"mountaineering",name:"Mountaineering Club",tagline:"Outdoors & trekking",overview:"The Mountaineering Club promotes wall climbing, slacklining, bouldering, rappelling and hiking, organizing climbing trips and sustainable treks for beginners and experienced climbers.",faculty:{name:"—"},students:[]},
+      {id:"respawn",name:"Respawn (Gaming Club)",tagline:"Competitive & social gaming",overview:"The official gaming club hosting tournaments for popular competitive titles and providing a space for social and competitive gaming.",faculty:{name:"—"},students:[]}
+    ];
+
+    const culturalClubs = [
+      {id:"inksanity",name:"Inksanity – Literary & Debate Society",tagline:"Literary & Debate",overview:"The literary and debate society providing a platform for writing, debating, discussion, and creative expression.",faculty:{name:"—"},students:[]},
+      {id:"ninaad",name:"Ninaad (Eastern Music)",tagline:"Music & performance",overview:"The Eastern music club promoting Carnatic, Hindustani, light, folk and film music; a space to learn, jam and perform.",faculty:{name:"—"},students:[]},
+      {id:"groovehouse",name:"The Groovehouse",tagline:"Music & live performance",overview:"The music club hosting live performances, competitions and music-based cultural activities to foster a vibrant musical community.",faculty:{name:"—"},students:[]},
+      {id:"panache",name:"Panache – Fashion Team",tagline:"Fashion & styling",overview:"The official fashion club of BMSCE hosting fashion shows, styling workshops and competitions for models, designers and makeup artists.",faculty:{name:"—"},students:[]},
+      {id:"paramvah",name:"Paramvah Dance (Eastern)",tagline:"Indian dance & choreography",overview:"College dance team specializing in Eastern and Indian contemporary dance forms, creating expressive performances that celebrate cultural heritage.",faculty:{name:"—"},students:[]},
+      {id:"danzaddix",name:"Danz Addix (Western Dance)",tagline:"Western dance team",overview:"The western dance team performing hip-hop and contemporary styles, participating in events and competitions.",faculty:{name:"—"},students:[]},
+      {id:"finearts",name:"Fine Arts Club",tagline:"Visual arts & painting",overview:"A platform for creativity involving drawing, sketching, mehendi, wall painting and other artistic expressions for all skill levels.",faculty:{name:"—"},students:[]},
+      {id:"falcons",name:"Falcons (Multimedia)",tagline:"Photography & multimedia",overview:"The multimedia club comprising photographers, videographers, editors and drone operators who capture and document major college events.",faculty:{name:"—"},students:[]},
+      {id:"pravrutthi",name:"Pravrutthi (Theatre)",tagline:"Theatre & street performance",overview:"The theatre team involved in acting, scriptwriting, stage plays and street performances nurturing creativity and expressive storytelling.",faculty:{name:"—"},students:[]},
+      {id:"chiranthana",name:"Chiranthana (Kannada Sangha)",tagline:"Kannada language & culture",overview:"The Kannada cultural club promoting Kannada language, literature and art with performances and cultural showcases.",faculty:{name:"—"},students:[]},
+      {id:"samskruthi",name:"Samskruthi Sambhrama",tagline:"Folklore & cultural festival",overview:"The folklore society dedicated to celebrating Indian culture and heritage through diverse cultural art forms and performances.",faculty:{name:"—"},students:[]},
+      {id:"munsoc",name:"BMS MUNSOC (Model UN)",tagline:"Model UN & diplomacy",overview:"A platform for developing public policy awareness, diplomacy and oratory skills; members discuss, deliberate and resolve global issues.",faculty:{name:"—"},students:[]}
+    ];
+
+    // ---------- RENDER FUNCTIONS ----------
+    function createCard(club){
+      const card=document.createElement('div');card.className='card';card.tabIndex=0;card.dataset.id=club.id;
+      const poster=document.createElement('div');poster.className='poster';
+
+      // ONLY look for images/<club-id>.jpg — fallback to initials
+      const jpgPath = `images/${club.id}.jpg`;
+      const img = document.createElement('img');
+      img.src = jpgPath;
+      img.alt = club.name;
+      img.onload = () => { poster.appendChild(img); };
+      img.onerror = () => {
+        poster.textContent = club.name.split(' ').slice(0,2).map(s=>s[0]).join('').toUpperCase();
+      };
+
+      const body=document.createElement('div');body.className='card-body';
+      const title=document.createElement('div');title.className='club-name';title.textContent=club.name;
+      const sub=document.createElement('div');sub.className='club-sub';sub.textContent=club.tagline||'';
+      body.appendChild(title);body.appendChild(sub);card.appendChild(poster);card.appendChild(body);
+      card.addEventListener('click',()=>openModal(club));card.addEventListener('keydown',e=>{if(e.key==='Enter')openModal(club);});
+      return card;
+    }
+
+    function renderCategory(gridEl,list){
+      gridEl.innerHTML='';if(!list||!list.length){gridEl.innerHTML='<div style="color:rgba(255,255,255,0.6);grid-column:1/-1">No clubs found.</div>';return;}
+      list.forEach(c=>gridEl.appendChild(createCard(c)));
+    }
+
+    const gridSocial=document.getElementById('grid-social');
+    const gridCultural=document.getElementById('grid-cultural');
+    renderCategory(gridSocial,socialClubs);
+    renderCategory(gridCultural,culturalClubs);
+
+    // ---------- MODAL ----------
+    const backdrop=document.getElementById('modalBackdrop');
+    const modalTitle=document.getElementById('modalTitle');
+    const modalOverview=document.getElementById('modalOverview');
+    const modalContacts=document.getElementById('modalContacts');
+    const modalPoster=document.getElementById('modalPoster');
+    const modalTagline=document.getElementById('modalTagline');
+    const modalExtra=document.getElementById('modalExtra');
+    const closeModalBtn=document.getElementById('closeModal');
+
+    function openModal(club){
+      modalTitle.textContent = club.name;
+      modalOverview.textContent = club.overview || 'No overview available.';
+      modalTagline.textContent = club.tagline || '';
+      modalPoster.innerHTML='';
+
+      // modal also only attempts images/<club-id>.jpg
+      const jpgPath = `images/${club.id}.jpg`;
+      const img = document.createElement('img');
+      img.src = jpgPath;
+      img.alt = club.name;
+      img.onload = () => { modalPoster.appendChild(img); };
+      img.onerror = () => {
+        modalPoster.textContent = club.name.split(' ').slice(0,2).map(s=>s[0]).join('').toUpperCase();
+      };
+
+      let extraHtml='';
+      if(club.instagram){const handle=club.instagram.replace('@','');extraHtml+=`📸 Instagram: <a href="https://instagram.com/${encodeURIComponent(handle)}" target="_blank">@${handle}</a><br>`;}
+      modalExtra.innerHTML=extraHtml;
+      modalContacts.innerHTML='';
+      const addContact=(who,info)=>{const c=document.createElement('div');c.className='contact-card';c.innerHTML=`<strong>${who}</strong><div style="font-size:13px;margin-top:6px;">${info.name?escapeHtml(info.name)+'<br>':''}${info.phone?'📱 '+escapeHtml(info.phone)+'<br>':''}${info.email?'✉ '+escapeHtml(info.email):''}</div>`;modalContacts.appendChild(c);};
+      if(club.faculty){if(Array.isArray(club.faculty))club.faculty.forEach((f,i)=>addContact('Faculty '+(i+1),f));else addContact('Faculty',club.faculty);}
+      if(club.students && club.students.length) club.students.forEach((s,i)=>addContact('Student '+(i+1),s));
+      backdrop.style.display='flex';backdrop.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+    }
+    function closeModal(){backdrop.style.display='none';backdrop.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+    closeModalBtn.addEventListener('click',closeModal);
+    backdrop.addEventListener('click',e=>{if(e.target===backdrop)closeModal();});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+    function escapeHtml(s){if(!s) return ''; return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');}
+
+    // ---------- SEARCH ----------
+    const searchEl=document.getElementById('search');
+    function filterAll(q){q=q.trim().toLowerCase();if(!q)return{social:socialClubs,cultural:culturalClubs};
+      const f=list=>list.filter(c=>(c.name+' '+(c.tagline||'')+' '+(c.overview||'')).toLowerCase().includes(q));
+      return{social:f(socialClubs),cultural:f(culturalClubs)};}
+    searchEl.addEventListener('input',()=>{const res=filterAll(searchEl.value);renderCategory(gridSocial,res.social);renderCategory(gridCultural,res.cultural);});
+    const params=new URLSearchParams(location.search);
+    if(params.get('search')){searchEl.value=params.get('search');const res=filterAll(searchEl.value);renderCategory(gridSocial,res.social);renderCategory(gridCultural,res.cultural);}
+
+    // If recommend param present, auto-open that club's modal
+    const recommended = params.get('recommend');
+    if(recommended){
+      setTimeout(()=>{
+        let club = socialClubs.find(c=>c.id === recommended) || culturalClubs.find(c=>c.id === recommended);
+        if(club) openModal(club);
+      }, 250);
+    }
+  </script>
+</body>
+</html>

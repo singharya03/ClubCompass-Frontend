@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>ClubCompass — Assessment</title>
+  <style>
+    :root{
+      /* softened / fixed background gradient */
+      --bg1: linear-gradient(135deg,#0a0000 0%, #8b0000 100%);
+      --card-bg: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      --accent: #ff4d4d;
+    }
+    html,body{height:100%;margin:0;font-family:"Poppins",sans-serif;
+      background:var(--bg1);color:#fff;-webkit-font-smoothing:antialiased;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+    }
+    header{position:sticky;top:0;background:rgba(0,0,0,0.45);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:space-between;padding:12px 20px;z-index:40;border-bottom:1px solid rgba(255,255,255,0.03);}
+    .logo{display:flex;align-items:center;gap:12px;font-weight:700;}
+    .logo img{width:36px;height:36px;border-radius:8px;}
+    main{padding:28px;max-width:980px;margin:24px auto 80px;box-sizing:border-box;}
+    h1{margin:6px 0 18px;font-size:22px;}
+    p.lead{color:rgba(255,255,255,0.85);margin-top:0;margin-bottom:18px;}
+    .card{background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)), rgba(0,0,0,0.16); border-radius:12px;padding:18px;margin-bottom:18px;box-shadow:0 8px 30px rgba(0,0,0,0.6);}
+    .question{margin-bottom:14px;}
+    .q-title{font-weight:700;margin-bottom:8px;}
+    .options{display:flex;flex-direction:column;gap:8px;padding-left:6px;}
+    label.opt{display:flex;align-items:center;gap:12px;cursor:pointer;padding:10px;border-radius:8px;border:1px solid transparent;background:rgba(255,255,255,0.01);}
+    label.opt:hover{border-color:rgba(255,255,255,0.06);}
+    input[type="radio"]{accent-color:var(--accent);width:18px;height:18px;}
+    .controls{display:flex;gap:12px;justify-content:flex-end;margin-top:12px;}
+    button.btn{background:transparent;border:1px solid rgba(255,255,255,0.08);padding:10px 14px;border-radius:10px;color:#fff;cursor:pointer;font-weight:700;}
+    button.btn.primary{background:var(--accent);border-color:transparent;color:#fff;}
+    .results{margin-top:18px;}
+    .spinner{display:inline-block;width:18px;height:18px;border-radius:50%;border:3px solid rgba(255,255,255,0.12);border-top-color:#fff;animation:spin 1s linear infinite;vertical-align:middle;margin-right:8px;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .club-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+    .club-item{background:rgba(255,255,255,0.02);padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center}
+    .club-left{display:flex;align-items:center;gap:12px}
+    .club-name{font-weight:700}
+    .club-score{color:rgba(255,255,255,0.75);font-size:13px}
+    .note{color:rgba(255,255,255,0.6);font-size:13px;margin-top:8px}
+    footer{color:rgba(255,255,255,0.6);text-align:center;margin-top:40px;font-size:13px}
+    @media (max-width:700px){ main{padding:16px;margin:16px} .controls{flex-direction:column;align-items:stretch} }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <img src="logo.png" alt="logo">
+      ClubCompass — Assessment
+    </div>
+    <div>
+      <button class="btn" onclick="location.href='index.html'">Home</button>
+    </div>
+  </header>
+
+  <main>
+    <h1>Quick Assessment</h1>
+
+    <form id="assessmentForm" class="card" aria-labelledby="assessmentTitle">
+      <!-- Questions -->
+      <div class="question" id="q-enjoy">
+        <div class="q-title">1. What do you enjoy doing most?</div>
+        <div class="options" role="radiogroup" aria-labelledby="q-enjoy">
+          <label class="opt"><input type="radio" name="enjoy" value="coding" required> Coding / problem solving</label>
+          <label class="opt"><input type="radio" name="enjoy" value="hardware"> Building hardware / tinkering</label>
+          <label class="opt"><input type="radio" name="enjoy" value="design"> Design / multimedia</label>
+          <label class="opt"><input type="radio" name="enjoy" value="community"> Community work / leadership</label>
+          <label class="opt"><input type="radio" name="enjoy" value="performing"> Performing arts (dance / music / theatre)</label>
+        </div>
+      </div>
+
+      <div class="question" id="q-time">
+        <div class="q-title">2. How much time can you commit weekly?</div>
+        <div class="options" role="radiogroup" aria-labelledby="q-time">
+          <label class="opt"><input type="radio" name="time" value="light" required> 2–4 hours (light)</label>
+          <label class="opt"><input type="radio" name="time" value="medium"> 5–10 hours (medium)</label>
+          <label class="opt"><input type="radio" name="time" value="heavy"> 10+ hours (heavy)</label>
+        </div>
+      </div>
+
+      <div class="question" id="q-domain">
+        <div class="q-title">3. Which domain are you most drawn to?</div>
+        <div class="options" role="radiogroup" aria-labelledby="q-domain">
+          <label class="opt"><input type="radio" name="domain" value="ai" required> Artificial Intelligence / Data Science</label>
+          <label class="opt"><input type="radio" name="domain" value="mech"> Mechanical / Automotive</label>
+          <label class="opt"><input type="radio" name="domain" value="aero"> Aerospace / Drones / Rocketry</label>
+          <label class="opt"><input type="radio" name="domain" value="entre"> Entrepreneurship & Innovation</label>
+          <label class="opt"><input type="radio" name="domain" value="elec"> Electronics / Embedded Systems</label>
+          <label class="opt"><input type="radio" name="domain" value="art"> Art / Design / Media</label>
+          <label class="opt"><input type="radio" name="domain" value="music"> Music / Dance / Theatre</label>
+        </div>
+      </div>
+
+      <div class="question" id="q-impact">
+        <div class="q-title">4. What kind of impact do you want to create?</div>
+        <div class="options" role="radiogroup" aria-labelledby="q-impact">
+          <label class="opt"><input type="radio" name="impact" value="tech" required> Technological innovation</label>
+          <label class="opt"><input type="radio" name="impact" value="social"> Social & environmental impact</label>
+          <label class="opt"><input type="radio" name="impact" value="artistic"> Artistic / cultural expression</label>
+          <label class="opt"><input type="radio" name="impact" value="startup"> Entrepreneurial / startup impact</label>
+          <label class="opt"><input type="radio" name="impact" value="academic"> Academic / scientific contribution</label>
+        </div>
+      </div>
+
+      <div class="question" id="q-past">
+        <div class="q-title">5. In school or college so far, which types of events have you actively participated in?</div>
+        <div class="options" role="radiogroup" aria-labelledby="q-past">
+          <label class="opt"><input type="radio" name="past" value="coding" required> Coding or hackathons</label>
+          <label class="opt"><input type="radio" name="past" value="robotics"> Robotics or technical exhibitions</label>
+          <label class="opt"><input type="radio" name="past" value="science"> Science fairs or research expos</label>
+          <label class="opt"><input type="radio" name="past" value="design"> Design or model-making competitions</label>
+          <label class="opt"><input type="radio" name="past" value="entre"> Entrepreneurship or idea pitching</label>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button type="button" class="btn" onclick="location.href='index.html'">Cancel</button>
+        <button type="submit" class="btn primary">Submit & Generate</button>
+      </div>
+
+      <div id="resultArea" class="results" aria-live="polite"></div>
+    </form>
+
+    <div class="note">Tip: choose the option that best matches your actual past participation and current preference. The more honest you are, the better the match.</div>
+
+    <footer>ClubCompass — BMSCE | <a href="cocurricular.html" style="color:rgba(255,255,255,0.8)">Browse co-curricular clubs</a></footer>
+  </main>
+
+  <script>
+    /* ========= CLUBS: mapping must use the same IDs as on the club pages =========
+       These 'link' values include ?recommend=<id> so target pages auto-open modals.
+    */
+    const CLUBS = {
+      teamcodelocked: { name: 'TeamCodeLocked (Coding Club)', link: 'cocurricular.html?recommend=teamcodelocked' },
+      acm:            { name: 'ACM (BMSCE ACM Student Chapter)', link: 'cocurricular.html?recommend=acm' },
+      gdscl:          { name: 'GDSC (Google Developer Student Club)', link: 'cocurricular.html?recommend=gdscl' },
+      dsync:          { name: 'DSYNC (Data Science)', link: 'cocurricular.html?recommend=dsync' },
+      aero:           { name: 'AeroBMSCE (Aerospace & Drones)', link: 'cocurricular.html?recommend=aero' },
+      robotics:       { name: 'Robotics Club', link: 'cocurricular.html?recommend=robotics' },
+      bullz:          { name: 'Bullz Racing (SAE)', link: 'cocurricular.html?recommend=bullz' },
+      falcons:        { name: 'Falcons (Multimedia)', link: 'extracurricular.html?recommend=falcons' },
+      finearts:       { name: 'Fine Arts Club', link: 'extracurricular.html?recommend=finearts' },
+      panache:        { name: 'Panache (Fashion & Design)', link: 'extracurricular.html?recommend=panache' },
+      nss:            { name: 'National Service Scheme (NSS)', link: 'extracurricular.html?recommend=nss' },
+      rotaract:       { name: 'Rotaract Club', link: 'extracurricular.html?recommend=rotaract' },
+      paramvah:       { name: 'Paramvah Dance', link: 'extracurricular.html?recommend=paramvah' },
+      ninaad:         { name: 'Ninaad (Eastern Music)', link: 'extracurricular.html?recommend=ninaad' },
+      pravrutthi:     { name: 'Pravrutthi (Theatre)', link: 'extracurricular.html?recommend=pravrutthi' },
+      upagraha:       { name: 'Upagraha (Student Satellite)', link: 'cocurricular.html?recommend=upagraha' },
+      rocketry:       { name: 'Rocketry Club', link: 'cocurricular.html?recommend=rocketry' },
+      ciie:           { name: 'CIIE (Incubation & Entrepreneurship)', link: 'cocurricular.html?recommend=ciie' },
+      iic:            { name: 'IIC (Startup Cell)', link: 'cocurricular.html?recommend=iic' },
+      edc:            { name: 'EDC (Entrepreneur Development Cell)', link: 'cocurricular.html?recommend=edc' },
+      elsoc:          { name: 'Electronics Society (ELSOC)', link: 'cocurricular.html?recommend=elsoc' },
+      varaince:       { name: 'Varaince (AI & DS)', link: 'cocurricular.html?recommend=varaince' },
+      augmentai:      { name: 'Augment.AI', link: 'cocurricular.html?recommend=augmentai' },
+      'ieee-sb':      { name: 'IEEE Student Branch', link: 'cocurricular.html?recommend=ieee-sb' },
+      'ieee-cs':      { name: 'IEEE Computer Society', link: 'cocurricular.html?recommend=ieee-cs' },
+      'ieee-wie':     { name: 'IEEE WIE', link: 'cocurricular.html?recommend=ieee-wie' },
+      'ieee-pes':     { name: 'IEEE PES & Sensors Council', link: 'cocurricular.html?recommend=ieee-pes' },
+      'ieee-sps':     { name: 'IEEE Signal Processing Society', link: 'cocurricular.html?recommend=ieee-sps' }
+    };
+
+    /* ========== Scoring mapping (unchanged) ========== */
+    const MAPPING = {
+      enjoy: {
+        coding:    { teamcodelocked:4, acm:3, gdscl:2, dsync:2 },
+        hardware:  { aero:3, robotics:3, bullz:3 },
+        design:    { falcons:3, finearts:2, panache:2 },
+        community: { nss:3, rotaract:3 },
+        performing:{ paramvah:3, ninaad:3, pravrutthi:2 }
+      },
+      time: {
+        light:  { teamcodelocked:1, falcons:1, finearts:1 },
+        medium: { teamcodelocked:2, gdscl:2, robotics:2 },
+        heavy:  { bullz:4, rocketry:4, upagraha:4 }
+      },
+      domain: {
+        ai:     { augmentai:3, dsync:3, varaince:3, acm:2 },
+        mech:   { bullz:4 },
+        aero:   { aero:3, rocketry:3 },
+        entre:  { ciie:3, iic:3, edc:2 },
+        elec:   { elsoc:3 },
+        art:    { falcons:3, finearts:3, panache:2 },
+        music:  { ninaad:3, paramvah:2, pravrutthi:2 }
+      },
+      impact: {
+        tech:      { gdscl:3, dsync:3, acm:2 },
+        social:    { nss:3, rotaract:3 },
+        artistic:  { ninaad:3, 'danzaddix':2, finearts:2 },
+        startup:   { ciie:3, iic:3, edc:3 },
+        academic:  { 'ieee-sb':3, varaince:3 }
+      },
+      past: {
+        coding: { acm:3, teamcodelocked:3, gdscl:2, dsync:2 },
+        robotics: { robotics:3, elsoc:2 },
+        science: { 'ieee-cs':3, varaince:2, augmentai:2 },
+        design: { aero:2, bullz:2 },
+        entre: { iic:3, ciie:3, edc:2 }
+      }
+    };
+
+    /* ========== Form handling & scoring ========== */
+    const form = document.getElementById('assessmentForm');
+    const resultArea = document.getElementById('resultArea');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const formData = new FormData(form);
+      const answers = {
+        enjoy: formData.get('enjoy'),
+        time: formData.get('time'),
+        domain: formData.get('domain'),
+        impact: formData.get('impact'),
+        past: formData.get('past')
+      };
+
+      for (const [k, v] of Object.entries(answers)) {
+        if (!v) {
+          alert('Please answer all questions (choose one option per question).');
+          return;
+        }
+      }
+
+      resultArea.innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="spinner" aria-hidden="true"></div>
+          <div><strong>Generating results...</strong><div class="note" style="margin-top:6px">Analyzing your past participation & interests — this takes a moment.</div></div>
+        </div>
+      `;
+
+      setTimeout(() => {
+        const scores = computeScores(answers);
+        renderResults(scores, answers);
+        try { localStorage.setItem('clubcompass_last_assessment', JSON.stringify({ answers, scores, ts: Date.now() })); } catch(e){}
+      }, 900);
+    });
+
+    function computeScores(answers){
+      const totals = {};
+      for(const [qk, val] of Object.entries(answers)){
+        const map = MAPPING[qk];
+        if(!map) continue;
+        const weights = map[val];
+        if(!weights) continue;
+        for(const [clubId, w] of Object.entries(weights)){
+          totals[clubId] = (totals[clubId] || 0) + (Number(w) || 0);
+        }
+      }
+      return totals;
+    }
+
+    // helper to find CLUBS info by id (try exact, then underscore->dash, then fallback)
+    function getClubInfoById(id){
+      if(!id) return null;
+      if(CLUBS[id]) return { key: id, info: CLUBS[id] };
+      const alt = id.replaceAll('_','-');
+      if(CLUBS[alt]) return { key: alt, info: CLUBS[alt] };
+      const alt2 = id.replaceAll('-','_');
+      if(CLUBS[alt2]) return { key: alt2, info: CLUBS[alt2] };
+      return null;
+    }
+
+    function renderResults(scores, answers){
+      const arr = Object.keys(scores).map(id => ({ id, score: scores[id] })).sort((a,b)=>b.score - a.score);
+      if(arr.length === 0){
+        resultArea.innerHTML = `<div class="card"><strong>No matches found.</strong><div class="note">Try selecting different options.</div></div>`;
+        return;
+      }
+
+      let html = `<div class="card"><strong>Recommended clubs for you</strong>`;
+      html += `<div class="note" style="margin-top:8px">Top matches based on your past participation and interests.</div>`;
+      html += `<div class="club-list">`;
+
+      const positive = arr.filter(x => x.score > 0);
+      positive.forEach(item => {
+        // normalize id -> find the club info and link
+        const found = getClubInfoById(item.id);
+        const info = (found && found.info) ? found.info : (CLUBS[item.id] || { name: item.id, link: 'cocurricular.html' });
+
+        // Ensure link exists; fallback to cocurricular if missing
+        const link = info.link || 'cocurricular.html';
+
+        // render name + score + view
+        html += `
+          <div class="club-item">
+            <div class="club-left">
+              <div>
+                <div class="club-name">${escapeHtml(info.name)}</div>
+                <div class="club-score">score: ${item.score}</div>
+              </div>
+            </div>
+            <div>
+              <a class="btn" href="${link}" style="background:transparent;border:1px solid rgba(255,255,255,0.08);padding:8px 10px;border-radius:8px;color:#fff;font-weight:700;text-decoration:none">View</a>
+            </div>
+          </div>
+        `;
+      });
+
+      html += `</div></div>`;
+
+      const top = positive[0];
+      if(top){
+        const topId = top.id;
+        html += `<div class="card" style="margin-top:12px"><strong>Why this match?</strong><div class="note" style="margin-top:8px">Based on your answers:</div><ul style="margin-top:8px">`;
+        for(const [qk, val] of Object.entries(answers)){
+          const map = MAPPING[qk];
+          const weights = map && map[val] ? map[val] : null;
+          const weightForTop = weights && (weights[topId] || weights[topId.replaceAll('-','_')] || weights[topId.replaceAll('_','-')]) ? (weights[topId] || weights[topId.replaceAll('-','_')] || weights[topId.replaceAll('_','-')]) : 0;
+          if(weightForTop > 0){
+            html += `<li style="margin-bottom:6px"><strong>${humanQuestionLabel(qk)}</strong> — ${humanAnswerLabel(qk, val)} (contribution: ${weightForTop})</li>`;
+          }
+        }
+        html += `</ul></div>`;
+      }
+
+      html += `<div class="note" style="margin-top:12px">You can revisit these results at any time from this browser.</div>`;
+
+      resultArea.innerHTML = html;
+      resultArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function humanQuestionLabel(qk){
+      const map = {
+        enjoy: 'What you enjoy most',
+        time: 'Time commitment',
+        domain: 'Preferred domain',
+        impact: 'Desired impact',
+        past: 'Past participation'
+      };
+      return map[qk] || qk;
+    }
+    function humanAnswerLabel(qk, val){
+      const labels = {
+        enjoy: { coding:'Coding / problem solving', hardware:'Building hardware / tinkering', design:'Design / multimedia', community:'Community work / leadership', performing:'Performing arts' },
+        time: { light:'2–4 hours (light)', medium:'5–10 hours (medium)', heavy:'10+ hours (heavy)' },
+        domain: { ai:'Artificial Intelligence / Data Science', mech:'Mechanical / Automotive', aero:'Aerospace / Drones / Rocketry', entre:'Entrepreneurship & Innovation', elec:'Electronics / Embedded Systems', art:'Art / Design / Media', music:'Music / Dance / Theatre' },
+        impact: { tech:'Technological innovation', social:'Social & environmental impact', artistic:'Artistic / cultural expression', startup:'Entrepreneurial / startup impact', academic:'Academic / scientific contribution' },
+        past: { coding:'Coding or hackathons', robotics:'Robotics or technical exhibitions', science:'Science fairs or research expos', design:'Design or model-making competitions', entre:'Entrepreneurship or idea pitching' }
+      };
+      return (labels[qk] && labels[qk][val]) ? labels[qk][val] : val;
+    }
+
+    function escapeHtml(s){ if(!s) return ''; return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+  </script>
+</body>
+</html>

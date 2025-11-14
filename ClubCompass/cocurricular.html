@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Co-curricular Clubs | ClubCompass</title>
+  <style>
+    :root{
+      --bg: #070707;
+      --card-bg: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      --accent: #e50914; /* Netflix-ish red */
+    }
+    body{
+      margin:0;
+      font-family: "Poppins",sans-serif;
+      background: linear-gradient(180deg,#000000 0%, #0b0b0b 60%);
+      color: #fff;
+      min-height:100vh;
+    }
+
+    header{
+      position:sticky;
+      top:0;
+      z-index:40;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:12px 28px;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+    .header-left{ display:flex; align-items:center; gap:12px; font-weight:700; }
+    .logo img{ width:36px; height:36px; border-radius:6px; }
+    .controls{ display:flex; gap:12px; align-items:center; }
+
+    .controls input{
+      padding:8px 12px;
+      border-radius:20px;
+      border:none;
+      width:240px;
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+    }
+
+    main{ padding:28px; }
+
+    .section-title{
+      font-size:20px;
+      margin-bottom:14px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+
+    .hint {
+      color: rgba(255,255,255,0.55);
+      font-size:13px;
+      margin-left:12px;
+    }
+
+    /* ===== Netflix-style grid ===== */
+    .grid {
+      display:grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap:16px;
+    }
+
+    .card{
+      background: var(--card-bg);
+      border-radius:8px;
+      overflow:hidden;
+      position:relative;
+      padding-bottom:8px;
+      cursor:pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      display:flex;
+      flex-direction:column;
+      justify-content:flex-end;
+      min-height:260px;
+    }
+
+    .card:hover{
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.6);
+    }
+
+    .poster {
+      height:170px;
+      background: linear-gradient(180deg, rgba(80,80,80,0.18), rgba(0,0,0,0.2));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:48px;
+      color:rgba(255,255,255,0.9);
+      font-weight:700;
+      overflow:hidden;
+    }
+
+    .poster img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+    .card-body{
+      padding:12px;
+    }
+    .club-name{ font-size:15px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .club-sub{ font-size:12px; color:rgba(255,255,255,0.7); margin-top:6px; }
+
+    /* Modal */
+    .modal-backdrop{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,0.7);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:60;
+      padding:24px;
+    }
+    .modal{
+      width:100%;
+      max-width:900px;
+      background: linear-gradient(180deg,#0f0f0f,#080808);
+      border-radius:12px;
+      padding:20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+      color:white;
+      overflow:auto;
+      max-height:90vh;
+    }
+    .modal .top{
+      display:flex;
+      gap:20px;
+      align-items:flex-start;
+    }
+    .modal .poster-lg{
+      width:200px;
+      height:120px;
+      border-radius:6px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:40px;
+      background: rgba(255,255,255,0.03);
+      flex-shrink:0;
+      overflow:hidden;
+    }
+    .modal .poster-lg img{ width:100%; height:100%; object-fit:cover; display:block; border-radius:6px; }
+    .modal h2{ margin:0; font-size:22px; }
+    .modal p{ line-height:1.6; color:rgba(255,255,255,0.92); }
+    .close-btn{
+      background:transparent; border:1px solid rgba(255,255,255,0.08);
+      color:white; padding:8px 14px; border-radius:10px; cursor:pointer;
+    }
+
+    .contacts{ margin-top:12px; display:flex; gap:18px; flex-wrap:wrap; }
+    .contact-card{ background: rgba(255,255,255,0.03); padding:10px 12px; border-radius:8px; min-width:220px; }
+
+    /* small screens */
+    @media (max-width:600px){
+      .controls input{ width:140px; }
+      .poster{ font-size:36px; height:150px; }
+      .card{ min-height:220px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <div class="logo">
+        <img src="logo.png" alt="logo">
+      </div>
+      <div>ClubCompass — Co-Curricular</div>
+    </div>
+
+    <div class="controls">
+      <input id="search" placeholder="Search clubs (try 'IEEE' or 'Aquila')" />
+      <button onclick="location.href='index.html'">Back</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="section-title">
+      <div style="font-size:16px;">Explore Co-Curricular Clubs</div>
+      <div style="margin-left:auto; color:rgba(255,255,255,0.6); font-size:13px;">
+        Source: BMSCE Co-curricular list (PDF).
+      </div>
+    </div>
+
+   
+    <div id="grid" class="grid" aria-live="polite"></div>
+  </main>
+
+  <!-- Modal -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal" role="document">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+        <div style="display:flex; gap:12px; align-items:center;">
+          <div id="modalPoster" class="poster-lg"></div>
+          <div>
+            <h2 id="modalTitle">Club Title</h2>
+            <div id="modalTagline" style="color:rgba(255,255,255,0.65); font-size:13px; margin-top:6px;">Short tagline</div>
+          </div>
+        </div>
+        <div>
+          <button id="closeModal" class="close-btn">Close</button>
+        </div>
+      </div>
+
+      <hr style="border:none; margin:14px 0; height:1px; background:rgba(255,255,255,0.04);">
+
+      <div class="top">
+        <div style="flex:1 1 60%;">
+          <h3 style="margin-top:0">Overview</h3>
+          <p id="modalOverview">Short overview of the club. This is a place for mission, activities, and who should join.</p>
+
+          <div style="margin-top:16px;">
+            <h3>Contacts</h3>
+            <div id="modalContacts" style="display:flex; gap:12px; flex-wrap:wrap;"></div>
+          </div>
+        </div>
+
+        <div style="flex:1 1 35%;">
+          <h3>Quick Info</h3>
+          <p id="modalExtra" style="color:rgba(255,255,255,0.85);"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Updated clubs array — descriptions taken from uploaded PDF.
+    // NOTE: propel-1, propel-2, propel-3, propel-4 have been removed.
+    const clubs = [
+      {
+        id: "acm",
+        name: "ACM (BMSCE ACM Student Chapter)",
+        tagline: "ACM student chapter — computing & AI",
+        overview: "Established in 2021, the BMSCE ACM student chapter focuses on AI and ML concepts. It provides a platform for networking and collaboration among students and professionals, offering international perspectives in computer science." ,
+        faculty: { name: "—" },
+        students: []
+      },
+      {
+        id: "aquila",
+        name: "Aquila Aerospace",
+        tagline: "Aeromodelling & aerospace",
+        overview: "Aquila Aerospace is the student club of the department of aerospace engineering. It conducts technical and non-technical events for students and aerospace enthusiasts, encouraging the spirit of elevate, lift, fly." ,
+        faculty: { name: "—" },
+        students: []
+      },
+      {
+        id: "augmentai",
+        name: "Augment.AI",
+        tagline: "AI / ML student group",
+        overview: "The artificial intelligence club initiated by the ISE department. It spreads awareness on AI and ML through events, workshops, and accelerator programs, conducted quarterly." ,
+        faculty: { name: "—" },
+        students: []
+      },
+      {
+        id: "aero",
+        name: "AeroBMSCE",
+        tagline: "Aeromodelling & drones",
+        overview: "AeroBMSCE, the Aeromodelling Club of BMSCE, is a vibrant community for aircraft and drone enthusiasts. The club participates in national and international aero-design competitions and offers a platform to learn, build and fly." ,
+        faculty: { name: "—" },
+        students: []
+      },
+      {
+        id: "robotics",
+        name: "Robotics Club",
+        tagline: "Robotics innovation",
+        overview: "Focused on learning and innovation in robotics. Members design and program robotic systems, gaining hands-on experience while exploring creativity and engineering problem-solving." ,
+        faculty: { name: "—" },
+        students: []
+      },
+      {
+        id: "rocketry",
+        name: "Rocketry",
+        tagline: "Model rocketry",
+        overview: "Rocketry is the model rocket club of BMSCE where students collaborate to design and work with rockets. The club provides a launchpad for project-based learning and rocket challenges, encouraging teamwork and exploration in rocket science." ,
+        faculty: { name: "—" },
+        students: []
+      },
+      {
+        id: "bullz",
+        name: "Bullz Racing (SAE)",
+        tagline: "Formula student / motorsport",
+        overview: "The formula student team of BMSCE, designing and building formula-style race cars and competing in national-level motorsport competitions." ,
+        faculty: { name: "—" },
+        students: []
+      },
+      {
+        id: "teamcodelocked",
+        name: "TeamCodeLocked",
+        tagline: "Coding & competitive programming",
+        overview: "TeamCodeLocked is the premier coding club of BMSCE, open to students from all branches; it focuses on coding proficiency via competitions, collaboration and workshops." ,
+        faculty: { name: "—" },
+        students: []
+      },
+      {
+        id: "dsync",
+        name: "DSYNC (Data Science)",
+        tagline: "Data science & analytics",
+        overview: "The first data science club at BMSCE aimed at building strong coding, analytical, and collaborative skills among data science enthusiasts." ,
+        faculty: { name: "—" },
+        students: []
+      },
+      {
+        id: "varaince",
+        name: "Varaince (AI & Data Science)",
+        tagline: "AI & data science community",
+        overview: "A community centered around artificial intelligence and data science that runs seminars, hands-on sessions, hackathons and mentorship for aspiring AI/DS professionals." ,
+        faculty: { name: "—" },
+        students: []
+      },
+      {
+        id: "corrtechs",
+        name: "CORTECHS",
+        tagline: "MedTech & healthcare innovation",
+        overview: "CORTECHS (formerly AME) unites students passionate about MedTech and healthcare technology to reimagine healthcare solutions, empowering innovation across electronics, AI and healthcare." ,
+        faculty: { name: "—" },
+        students: []
+      },
+      {
+        id: "ciie",
+        name: "CIIE (Centre for Innovation, Incubation & Entrepreneurship)",
+        tagline: "Entrepreneurship & startups",
+        overview: "CIIE supports student entrepreneurship, incubation & startup workshops and activities." ,
+        faculty: { name: "—" },
+        students: []
+      },
+      {
+        id: "iic",
+        name: "IIC BMSCE (Startup Cell)",
+        tagline: "Startup support & incubation",
+        overview: "Institute Innovation Council / Startup Cell facilitating new ventures, events, and incubation activities." ,
+        faculty: { name: "—" },
+        students: []
+      },
+      {
+        id: "edc",
+        name: "EDC - Entrepreneur Development Cell",
+        tagline: "Entrepreneur development",
+        overview: "EDC organises entrepreneurship development programs and workshops to build entrepreneurial skills." ,
+        faculty: { name: "—" },
+        students: []
+      },
+      {
+        id: "business-insights",
+        name: "Business Insights",
+        tagline: "Business & finance club",
+        overview: "The business club of BMSCE aimed at inspiring entrepreneurship and managerial thinking through workshops, networking, and finance sessions." ,
+        faculty: { name: "—" },
+        students: []
+      },
+      {
+        id: "pentagram",
+        name: "Pentagram (Mathematics Society)",
+        tagline: "Mathematics & problem solving",
+        overview: "The Mathematical Society promoting curiosity in mathematics via competitions, discussions and collaborative learning." ,
+        faculty: { name: "—" },
+        students: []
+      },
+      {
+        id: "mea",
+        name: "Mechanical Engineering Association (MEA)",
+        tagline: "Mechanical engineering community",
+        overview: "Club for mechanical engineering students conducting technical seminars, workshops and the departmental fest 'Dynamech' with an industry-orientated focus." ,
+        faculty: { name: "—" },
+        students: []
+      },
+      {
+        id: "elsoc",
+        name: "ELSOC (Electronics Society)",
+        tagline: "Electronics & VLSI community",
+        overview: "ELSOC runs electronics workshops, project support and student activities focused on VLSI, robotics and related fields." ,
+        faculty: { name: "—" },
+        students: []
+      },
+      {
+        id: "ieee-cs",
+        name: "BMSCE IEEE Computer Society",
+        tagline: "IEEE Computer Society",
+        overview: "Supports development in computer science research and technology through workshops, seminars, hackathons, and networking." ,
+        faculty: { name: "—" },
+        students: []
+      },
+      {
+        id: "ieee-sb",
+        name: "BMSCE IEEE Student Branch",
+        tagline: "IEEE student branch",
+        overview: "Founded in 2009, the student branch organises technical activities to keep students updated with evolving technology." ,
+        faculty: { name: "—" },
+        students: []
+      },
+      {
+        id: "ieee-wie",
+        name: "BMSCE IEEE WIE",
+        tagline: "Women in Engineering",
+        overview: "Women in Engineering chapter promoting equality in STEM and professional skill development among women students." ,
+        faculty: { name: "—" },
+        students: []
+      },
+      {
+        id: "ieee-pes",
+        name: "IEEE PES & Sensors Council",
+        tagline: "Power & sensors community",
+        overview: "Focuses on power systems, sustainability and energy technologies through workshops and training." ,
+        faculty: { name: "—" },
+        students: []
+      },
+      {
+        id: "ieee-sps",
+        name: "IEEE Signal Processing Society",
+        tagline: "Signal processing research",
+        overview: "Dedicated to signal processing theory and applications; organises conferences, workshops and knowledge sharing." ,
+        faculty: { name: "—" },
+        students: []
+      },
+      {
+        id: "gdscl",
+        name: "GDSC (Google Developer Student Club)",
+        tagline: "Developer community",
+        overview: "A student-driven group promoting hands-on projects, workshops and innovation-focused activities." ,
+        faculty: { name: "—" },
+        students: []
+      },
+      
+      {
+        id: "synapse",
+        name: "Synapse (Biotech)",
+        tagline: "Biotechnology students' association",
+        overview: "The biotechnology students' association supporting academic growth through workshops, quizzes and hands-on training for young scientists." ,
+        faculty: { name: "—" },
+        students: []
+      },
+      {
+        id: "upagraha",
+        name: "Upagraha",
+        tagline: "Student satellite initiative",
+        overview: "A student-driven satellite development initiative (with industry partners) involved in designing and launching a nanosatellite into low earth orbit." ,
+        faculty: { name: "—" },
+        students: []
+      }
+    ];
+
+    // render grid
+    const grid = document.getElementById('grid');
+    function renderGrid(list) {
+      grid.innerHTML = '';
+      if(!list.length){
+        grid.innerHTML = '<div style="color:rgba(255,255,255,0.6); grid-column:1/-1">No clubs found.</div>';
+        return;
+      }
+      list.forEach(club => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.tabIndex = 0;
+        card.setAttribute('data-id', club.id);
+
+        const poster = document.createElement('div');
+        poster.className = 'poster';
+        // Only look for images/<id>.jpg, fallback to initials
+        const jpgPath = `images/${club.id}.jpg`;
+        const img = document.createElement('img');
+        img.src = jpgPath;
+        img.alt = club.name;
+        img.onload = () => { poster.appendChild(img); };
+        img.onerror = () => {
+          poster.textContent = club.name.split(' ').slice(0,2).map(s=>s[0]).join('').toUpperCase();
+        };
+
+        const body = document.createElement('div');
+        body.className = 'card-body';
+        const title = document.createElement('div');
+        title.className = 'club-name';
+        title.textContent = club.name;
+        const sub = document.createElement('div');
+        sub.className = 'club-sub';
+        sub.textContent = club.tagline || '';
+
+        body.appendChild(title);
+        body.appendChild(sub);
+        card.appendChild(poster);
+        card.appendChild(body);
+
+        // click to open modal
+        card.addEventListener('click', () => openModal(club));
+        card.addEventListener('keydown', (e) => { if(e.key === 'Enter') openModal(club); });
+
+        grid.appendChild(card);
+      });
+    }
+
+    // modal
+    const backdrop = document.getElementById('modalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalOverview = document.getElementById('modalOverview');
+    const modalContacts = document.getElementById('modalContacts');
+    const modalPoster = document.getElementById('modalPoster');
+    const modalTagline = document.getElementById('modalTagline');
+    const modalExtra = document.getElementById('modalExtra');
+    const closeModalBtn = document.getElementById('closeModal');
+
+    function openModal(club) {
+      modalTitle.textContent = club.name;
+      modalOverview.textContent = club.overview || "No overview available.";
+      modalPoster.innerHTML = '';
+      // Only look for images/<id>.jpg in modal as well
+      const jpgPath = `images/${club.id}.jpg`;
+      const img = document.createElement('img');
+      img.src = jpgPath;
+      img.alt = club.name;
+      img.onload = () => { modalPoster.appendChild(img); };
+      img.onerror = () => {
+        modalPoster.textContent = club.name.split(' ').slice(0,2).map(s=>s[0]).join('').toUpperCase();
+      }
+
+      modalTagline.textContent = club.tagline || '';
+      modalExtra.innerHTML = `
+        <strong>Faculty:</strong> ${formatFaculty(club.faculty)}<br>
+        <strong>Students:</strong> ${club.students && club.students.length ? club.students.map(s=>s.name).join(', ') : 'N/A'}
+      `;
+      // contacts
+      modalContacts.innerHTML = '';
+      const addContact = (who, info) => {
+        const c = document.createElement('div');
+        c.className = 'contact-card';
+        c.innerHTML = `<strong>${who}</strong><div style="font-size:13px; margin-top:4px;">
+          ${info.name ? escapeHtml(info.name)+'<br>' : ''}
+          ${info.phone ? '📞 ' + escapeHtml(info.phone) + '<br>' : ''}
+          ${info.email ? '✉ ' + escapeHtml(info.email) : ''}
+        </div>`;
+        modalContacts.appendChild(c);
+      };
+      // faculty can be array or object
+      if(!club.faculty) {
+        // nothing
+      } else if(Array.isArray(club.faculty)) {
+        club.faculty.forEach((f,i) => addContact('Faculty ' + (i+1), f));
+      } else {
+        addContact('Faculty', club.faculty);
+      }
+      if(club.students && club.students.length){
+        club.students.forEach((s,i)=> addContact('Student ' + (i+1), s));
+      }
+
+      backdrop.style.display = 'flex';
+      backdrop.setAttribute('aria-hidden', 'false');
+      // lock scroll
+      document.body.style.overflow = 'hidden';
+    }
+
+    function formatFaculty(f){
+      if(!f) return 'N/A';
+      if(Array.isArray(f)) return f.map(x=>x.name || '').join(', ');
+      return f.name || '';
+    }
+
+    function closeModal(){
+      backdrop.style.display = 'none';
+      backdrop.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+    closeModalBtn.addEventListener('click', closeModal);
+    backdrop.addEventListener('click', (e) => {
+      if(e.target === backdrop) closeModal();
+    });
+    document.addEventListener('keydown', (e)=> { if(e.key === 'Escape') closeModal(); });
+
+    function escapeHtml(s){
+      if(!s) return '';
+      return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+    }
+
+    // search
+    const searchEl = document.getElementById('search');
+    function filter(q){
+      q = q.trim().toLowerCase();
+      if(!q) return clubs;
+      return clubs.filter(c => (c.name + ' ' + (c.tagline||'') + ' ' + (c.overview||'')).toLowerCase().includes(q));
+    }
+    searchEl.addEventListener('input', () => {
+      const list = filter(searchEl.value);
+      renderGrid(list);
+    });
+
+    // handle global search param from index.html?search=...
+    const params = new URLSearchParams(location.search);
+    if(params.get('search')){
+      searchEl.value = params.get('search');
+    }
+
+    // initial render with search filter applied
+    renderGrid(filter(searchEl.value || ''));
+
+    // If recommend param present, auto-open that club's modal
+    const recommended = params.get('recommend');
+    if(recommended){
+      setTimeout(()=>{
+        const club = clubs.find(c => c.id === recommended);
+        if(club) openModal(club);
+      }, 250);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ClubCompass | BMSCE</title>
+  <style>
+    /* Base layout / overflow protection */
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      height: 100%;
+    }
+
+    /* ===== Typography & Colors ===== */
+    :root{
+      --bg-a: #000000;
+      --bg-b: #8B0000;
+      --muted: rgba(255,255,255,0.85);
+      --glass: rgba(0,0,0,0.4);
+      --accent: #ffffff;
+      --button-border: rgba(255,255,255,0.9);
+      --radius: 20px;
+      --font: "Poppins", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font);
+      background: linear-gradient(135deg, var(--bg-a), var(--bg-b));
+      color: white;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      min-height:100vh;
+    }
+
+    /* ===== Custom Scrollbar ===== */
+    /* Webkit browsers (Chrome, Safari, Edge) */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0,0,0,0.3);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, var(--bg-b), rgba(139,0,0,0.6));
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--bg-b);
+    }
+    /* Firefox */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--bg-b) rgba(0,0,0,0.3);
+    }
+
+    /* ===== Header ===== */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 40px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      z-index: 120;
+      box-sizing: border-box;
+    }
+
+    .logo-section {
+      display: flex;
+      align-items: center;
+      font-weight: 700;
+      font-size: 22px;
+      gap:10px;
+    }
+
+    .logo-section img {
+      width: 35px;
+      height: 35px;
+      border-radius:8px;
+      padding:4px;
+      background: rgba(255,255,255,0.05);
+    }
+
+    .search-bar input {
+      padding: 8px 15px;
+      border-radius: 20px;
+      border: none;
+      width: 250px;
+      max-width: 50vw;
+      outline: none;
+    }
+
+    .assessment-btn {
+      background: white;
+      color: black;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 20px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .assessment-btn:hover { background: #e6e6e6; }
+
+    .login-btn {
+      background: linear-gradient(135deg, var(--bg-b), rgba(139,0,0,0.8));
+      color: white;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 20px rgba(139,0,0,0.3);
+      animation: soft-glow 2s ease-in-out infinite;
+    }
+
+    .login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 30px rgba(139,0,0,0.6), 0 8px 25px rgba(0,0,0,0.4);
+    }
+
+    @keyframes soft-glow {
+      0%, 100% {
+        box-shadow: 0 0 20px rgba(139,0,0,0.3);
+      }
+      50% {
+        box-shadow: 0 0 30px rgba(139,0,0,0.5), 0 0 40px rgba(255,0,0,0.2);
+      }
+    }
+
+    .header-buttons {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+
+    /* ===== Hero / Center area ===== */
+    main.hero {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      text-align: center;
+      padding: 120px 10%;
+      box-sizing: border-box;
+      gap: 18px;
+    }
+
+    /* Logo container above title to blend png with gradient */
+    .hero-logo-wrap {
+      width: 160px;
+      height: 160px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      /* subtle circular background that matches hero gradient */
+      background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.03), rgba(0,0,0,0.12) 40%, rgba(0,0,0,0.6) 100%);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.04);
+      transition: all 0.3s ease;
+    }
+
+    .hero-logo-wrap:hover {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 12px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+      }
+      50% {
+        transform: scale(1.05);
+        box-shadow: 0 12px 50px rgba(139,0,0,0.4),
+                    0 0 30px rgba(139,0,0,0.2),
+                    inset 0 1px 0 rgba(255,255,255,0.04);
+      }
+    }
+
+    /* the logo image itself - object-fit keeps it centered, mix-blend-mode helps blend edges */
+    .hero-logo-wrap img {
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+      display: block;
+      filter: saturate(1.05) contrast(1.02) drop-shadow(0 6px 18px rgba(0,0,0,0.55));
+      mix-blend-mode: normal; /* you can switch to 'multiply' or 'screen' if you prefer different blending */
+      background: transparent;
+    }
+
+    /* prominent centered title */
+    .hero-title {
+      font-size: clamp(32px, 6vw, 64px);
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      margin: 0;
+      color: var(--accent);
+      text-shadow: 0 6px 30px rgba(0,0,0,0.55);
+    }
+
+    /* subtitle / tagline */
+    .tagline {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 6px;
+      max-width: 900px;
+    }
+
+    /* action buttons row */
+    .actions {
+      margin: 12px 0 6px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .button-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      margin: 6px;
+      padding: 12px 22px;
+      border-radius: var(--radius);
+      border: 1px solid var(--button-border);
+      color: white;
+      font-weight: 600;
+      transition: all 0.22s ease;
+      background: transparent;
+      min-width: 160px;
+      box-sizing: border-box;
+    }
+
+    .button-link:hover {
+      background: white;
+      color: black;
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    }
+
+    /* body description */
+    .hero-desc {
+      max-width: 880px;
+      text-align: center;
+      line-height: 1.6;
+      color: rgba(255,255,255,0.92);
+      font-size: 1rem;
+      margin-top: 8px;
+      padding: 0 12px;
+    }
+
+    /* ===== Trending Clubs Carousel ===== */
+    .trending-section {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 20px 60px;
+      box-sizing: border-box;
+    }
+
+    .trending-title {
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 40px;
+      color: var(--accent);
+      text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+
+    .carousel-container {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius);
+    }
+
+    .carousel-track {
+      display: flex;
+      transition: transform 0.6s ease-in-out;
+    }
+
+    .carousel-slide {
+      min-width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .club-card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+
+    .club-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 8px 25px rgba(139,0,0,0.3);
+      border-color: rgba(255,255,255,0.15);
+    }
+
+    .club-card img {
+      width: 100%;
+      max-width: 120px;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 50%;
+      margin: 0 auto 15px;
+      border: 2px solid rgba(255,255,255,0.1);
+    }
+
+    .club-card h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 10px 0 5px;
+      color: var(--accent);
+    }
+
+    .club-card p {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .carousel-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 50%;
+      width: 45px;
+      height: 45px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+    }
+
+    .carousel-nav:hover {
+      background: rgba(139,0,0,0.7);
+      transform: translateY(-50%) scale(1.1);
+    }
+
+    .carousel-nav.prev {
+      left: 10px;
+    }
+
+    .carousel-nav.next {
+      right: 10px;
+    }
+
+    .carousel-indicators {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .indicator.active {
+      background: var(--bg-b);
+      transform: scale(1.3);
+    }
+
+    @media (max-width: 768px) {
+      .carousel-slide {
+        grid-template-columns: 1fr;
+        gap: 15px;
+      }
+
+      .trending-section {
+        padding: 40px 15px;
+      }
+    }
+
+    /* ===== Loading screen ===== */
+    #loadingScreen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, rgba(0,0,0,0.95), rgba(0,0,0,0.85));
+      z-index: 9999;
+      transition: opacity 350ms ease, visibility 350ms ease;
+      visibility: visible;
+      opacity: 1;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    #loadingScreen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* compass container */
+    .compass {
+      width: 140px;
+      height: 140px;
+      display: grid;
+      place-items: center;
+    }
+
+    /* needle rotation */
+    .needle {
+      transform-origin: 50% 60%;
+      animation: spin 1.35s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    /* small caption on loading */
+    .loading-caption {
+      color: rgba(255,255,255,0.85);
+      font-weight: 600;
+      font-size: 14px;
+      text-align: center;
+      max-width: 320px;
+    }
+
+    /* footer */
+    footer {
+      text-align: center;
+      padding: 40px 20px;
+      font-size: 0.9rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      margin-top: 24px;
+      color: rgba(255,255,255,0.9);
+    }
+
+    footer a { color: white; text-decoration: none; margin: 0 10px; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px 20px;
+      }
+
+      .search-bar input { width: 90%; }
+
+      .header-buttons {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .login-btn {
+        font-size: 14px;
+        padding: 8px 16px;
+      }
+
+      .assessment-btn {
+        font-size: 14px;
+        padding: 8px 14px;
+      }
+
+      .hero {
+        padding: 110px 6%;
+      }
+
+      .hero-title { font-size: clamp(28px, 9vw, 48px); }
+      .button-link { min-width: 140px; padding: 10px 16px; }
+
+      .hero-logo-wrap { width: 120px; height: 120px; }
+      .hero-logo-wrap img { width: 90px; height: 90px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Loading screen (visible until window 'load') -->
+  <div id="loadingScreen" role="status" aria-live="polite" aria-label="Loading ClubCompass">
+    <div class="compass" aria-hidden="true">
+      <!-- Simple SVG compass: outer ring + needle. Needle rotates via .needle -->
+      <svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+        <!-- ring -->
+        <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="6"/>
+        <g transform="translate(60,60)">
+          <!-- tick marks -->
+          <g stroke="rgba(255,255,255,0.12)" stroke-width="2">
+            <line x1="0" y1="-50" x2="0" y2="-42" transform="rotate(0)"/>
+            <line x1="0" y1="-50" x2="0" y2="-42" transform="rotate(45)"/>
+            <line x1="0" y1="-50" x2="0" y2="-42" transform="rotate(90)"/>
+            <line x1="0" y1="-50" x2="0" y2="-42" transform="rotate(135)"/>
+            <line x1="0" y1="-50" x2="0" y2="-42" transform="rotate(180)"/>
+            <line x1="0" y1="-50" x2="0" y2="-42" transform="rotate(225)"/>
+            <line x1="0" y1="-50" x2="0" y2="-42" transform="rotate(270)"/>
+            <line x1="0" y1="-50" x2="0" y2="-42" transform="rotate(315)"/>
+          </g>
+
+          <!-- center -->
+          <circle r="6" fill="rgba(255,255,255,0.95)"/>
+
+          <!-- needle group (rotates) -->
+          <g class="needle" fill="none" stroke="none">
+            <!-- north triangle (red) -->
+            <path d="M0 -42 L6 6 L0 0 L-6 6 Z" fill="#e53935"/>
+            <!-- south triangle (white) -->
+            <path d="M0 42 L6 -6 L0 0 L-6 -6 Z" fill="#ffffff"/>
+            <!-- shaft -->
+            <rect x="-2" y="-42" width="4" height="84" rx="2" fill="rgba(255,255,255,0.06)"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="loading-caption">Finding your direction… ClubCompass is loading</div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="logo-section">
+      <img src="logo.png" alt="ClubCompass Logo" style="width:35px;height:35px;">
+      ClubCompass
+    </div>
+
+    <div class="search-bar" aria-hidden="false">
+      <input id="globalSearch" type="text" placeholder="Search for clubs..." aria-label="Search for clubs"/>
+    </div>
+
+    <div class="header-buttons">
+      <button class="assessment-btn" onclick="location.href='assessment.html'">ASSESSMENT</button>
+      <a href="auth.html" class="login-btn">LOGIN / SIGN UP</a>
+    </div>
+  </header>
+
+  <!-- Main content -->
+  <main class="hero" role="main">
+    <!-- Logo centered above the title -->
+    <div class="hero-logo-wrap" aria-hidden="false" title="ClubCompass logo">
+      <img src="logo.png" alt="ClubCompass logo">
+    </div>
+
+    <!-- Prominent centered title (per requirement) -->
+    <h1 class="hero-title">ClubCompass</h1>
+
+    <!-- subtitle (keeps previous tagline for visual balance) -->
+    <div class="tagline">Your Campus. Your Compass. Your Club.</div>
+
+    <!-- three navigation buttons including Department Clubs -->
+    <div class="actions" role="navigation" aria-label="Primary club categories">
+      <a class="button-link" href="cocurricular.html" id="btn-cocurricular">CO-CURRICULAR</a>
+      <a class="button-link" href="extracurricular.html" id="btn-extracurricular">EXTRA-CURRICULAR</a>
+      <a class="button-link" href="department.html" id="btn-department">DEPARTMENT CLUBS</a>
+    </div>
+
+    <!-- Updated description (center-aligned, readable) -->
+    <div class="hero-desc" id="homepageDescription">
+      ClubCompass helps BMSCE students explore, match, and join clubs that align with their interests all in one place.
+      Take our quick questionnaire to get personalised club recommendations tailored just for you. Explore campus life, meet like-minded peers, and make the most of your college experience.
+    </div>
+  </main>
+
+  <!-- Trending Clubs Section -->
+  <section class="trending-section">
+    <h2 class="trending-title">Trending Clubs</h2>
+    <div class="carousel-container">
+      <div class="carousel-track" id="carouselTrack">
+        <!-- Slide 1 -->
+        <div class="carousel-slide">
+          <div class="club-card" onclick="location.href='cocurricular.html'">
+            <img src="images/acm.jpg" alt="ACM" onerror="this.style.display='none'">
+            <h3>ACM Student Chapter</h3>
+            <p>Co-curricular</p>
+          </div>
+          <div class="club-card" onclick="location.href='cocurricular.html'">
+            <img src="images/Aquila.jpg" alt="Aquila" onerror="this.style.display='none'">
+            <h3>Aquila Aerospace</h3>
+            <p>Co-curricular</p>
+          </div>
+          <div class="club-card" onclick="location.href='cocurricular.html'">
+            <img src="images/AugmentAI.jpg" alt="Augment AI" onerror="this.style.display='none'">
+            <h3>Augment.AI</h3>
+            <p>Co-curricular</p>
+          </div>
+        </div>
+        <!-- Slide 2 -->
+        <div class="carousel-slide">
+          <div class="club-card" onclick="location.href='cocurricular.html'">
+            <img src="images/gdscl.jpg" alt="GDSC" onerror="this.style.display='none'">
+            <h3>GDSC</h3>
+            <p>Co-curricular</p>
+          </div>
+          <div class="club-card" onclick="location.href='extracurricular.html'">
+            <img src="images/nss.JPG" alt="NSS" onerror="this.style.display='none'">
+            <h3>NSS</h3>
+            <p>Extra-curricular</p>
+          </div>
+          <div class="club-card" onclick="location.href='cocurricular.html'">
+            <img src="images/IEEE.jpg" alt="IEEE" onerror="this.style.display='none'">
+            <h3>IEEE Student Branch</h3>
+            <p>Co-curricular</p>
+          </div>
+        </div>
+        <!-- Slide 3 -->
+        <div class="carousel-slide">
+          <div class="club-card" onclick="location.href='extracurricular.html'">
+            <img src="images/rotaract.JPG" alt="Rotaract" onerror="this.style.display='none'">
+            <h3>Rotaract Club</h3>
+            <p>Extra-curricular</p>
+          </div>
+          <div class="club-card" onclick="location.href='cocurricular.html'">
+            <img src="images/edc.jpg" alt="EDC" onerror="this.style.display='none'">
+            <h3>EDC</h3>
+            <p>Co-curricular</p>
+          </div>
+          <div class="club-card" onclick="location.href='department.html'">
+            <img src="images/iseclub.jpg" alt="ISE Club" onerror="this.style.display='none'">
+            <h3>ISE Student Club</h3>
+            <p>Department</p>
+          </div>
+        </div>
+      </div>
+      <!-- Navigation Arrows -->
+      <div class="carousel-nav prev" onclick="moveCarousel(-1)" aria-label="Previous slide">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="white">
+          <path d="M12 4 L6 10 L12 16" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="carousel-nav next" onclick="moveCarousel(1)" aria-label="Next slide">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="white">
+          <path d="M8 4 L14 10 L8 16" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+    <!-- Indicators -->
+    <div class="carousel-indicators" id="carouselIndicators"></div>
+  </section>
+
+  <footer>
+    <a href="about.html">About Us</a> |
+    <a href="contact.html">Contact / Support</a>
+  </footer>
+
+  <script>
+    // Loading screen: hide after window load, then remove from DOM
+    (function(){
+      const loading = document.getElementById('loadingScreen');
+
+      // When the whole page (assets included) finishes loading -> hide loading screen
+      window.addEventListener('load', () => {
+        // fade out
+        loading.classList.add('hidden');
+
+        // remove after transition so it's not in the accessibility tree
+        setTimeout(() => {
+          if (loading && loading.parentNode) loading.parentNode.removeChild(loading);
+        }, 400);
+      });
+
+      // Safety: if something prevents full 'load', also hide after a max timeout (10s)
+      setTimeout(() => {
+        if (document.getElementById('loadingScreen')) {
+          document.getElementById('loadingScreen').classList.add('hidden');
+          setTimeout(()=> {
+            const l = document.getElementById('loadingScreen'); if(l && l.parentNode) l.parentNode.removeChild(l);
+          }, 450);
+        }
+      }, 10000);
+    })();
+
+    // Simple search behaviour (unchanged)
+    (function(){
+      const clubIndex = [
+        // Co-curricular clubs
+        { name: "ACM", page: "cocurricular.html" },
+        { name: "Aquila", page: "cocurricular.html" },
+        { name: "Augment", page: "cocurricular.html" },
+        { name: "AeroBMSCE", page: "cocurricular.html" },
+        { name: "Robotics", page: "cocurricular.html" },
+        { name: "Rocketry", page: "cocurricular.html" },
+        { name: "Bullz", page: "cocurricular.html" },
+        { name: "SAE", page: "cocurricular.html" },
+        { name: "Codelocked", page: "cocurricular.html" },
+        { name: "DSYNC", page: "cocurricular.html" },
+        { name: "Varaince", page: "cocurricular.html" },
+        { name: "CORTECHS", page: "cocurricular.html" },
+        { name: "CIIE", page: "cocurricular.html" },
+        { name: "EDC", page: "cocurricular.html" },
+        { name: "IIC", page: "cocurricular.html" },
+        { name: "Business Insights", page: "cocurricular.html" },
+        { name: "Pentagram", page: "cocurricular.html" },
+        { name: "MEA", page: "cocurricular.html" },
+        { name: "ELSOC", page: "cocurricular.html" },
+        { name: "IEEE", page: "cocurricular.html" },
+        { name: "GDSC", page: "cocurricular.html" },
+        { name: "GDG", page: "cocurricular.html" },
+        { name: "Synapse", page: "cocurricular.html" },
+        { name: "Upagraha", page: "cocurricular.html" },
+
+        // Extra-curricular clubs
+        { name: "NSS", page: "extracurricular.html" },
+        { name: "Rotaract", page: "extracurricular.html" },
+        { name: "Leo", page: "extracurricular.html" },
+        { name: "Mountaineering", page: "extracurricular.html" },
+        { name: "Respawn", page: "extracurricular.html" },
+        { name: "Gaming", page: "extracurricular.html" },
+        { name: "Inksanity", page: "extracurricular.html" },
+        { name: "Ninaad", page: "extracurricular.html" },
+        { name: "Groovehouse", page: "extracurricular.html" },
+        { name: "Panache", page: "extracurricular.html" },
+        { name: "Paramvah", page: "extracurricular.html" },
+        { name: "Danz Addix", page: "extracurricular.html" },
+        { name: "Fine Arts", page: "extracurricular.html" },
+        { name: "Falcons", page: "extracurricular.html" },
+        { name: "Photography", page: "extracurricular.html" },
+        { name: "Pravrutthi", page: "extracurricular.html" },
+        { name: "Theatre", page: "extracurricular.html" },
+        { name: "Chiranthana", page: "extracurricular.html" },
+        { name: "Samskruthi", page: "extracurricular.html" },
+        { name: "MUNSOC", page: "extracurricular.html" },
+        { name: "Model UN", page: "extracurricular.html" },
+        { name: "Singularity", page: "extracurricular.html" },
+        { name: "Astronomy", page: "extracurricular.html" },
+
+        // Department clubs
+        { name: "CodeIO", page: "department.html" },
+        { name: "Protocol", page: "department.html" },
+        { name: "Aquila", page: "department.html" },
+        { name: "DSync", page: "department.html" },
+        { name: "ELSOC", page: "department.html" },
+        { name: "ISE", page: "department.html" },
+        { name: "ISES", page: "department.html" },
+        { name: "CSI", page: "department.html" },
+        { name: "Synapse", page: "department.html" },
+        { name: "EEE", page: "department.html" },
+        { name: "VarAInce", page: "department.html" },
+        { name: "Gradient", page: "department.html" }
+      ];
+
+      function findClubMatch(query) {
+        const q = query.trim().toLowerCase();
+        if (!q) return null;
+
+        // Try exact match first
+        let match = clubIndex.find(c => c.name.toLowerCase() === q);
+        if (match) return match;
+
+        // Try starts with
+        match = clubIndex.find(c => c.name.toLowerCase().startsWith(q));
+        if (match) return match;
+
+        // Try contains
+        match = clubIndex.find(c => c.name.toLowerCase().includes(q));
+        if (match) return match;
+
+        return null;
+      }
+
+      const searchEl = document.getElementById('globalSearch');
+      searchEl.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+          const raw = this.value.trim();
+          if (!raw) {
+            location.href = 'cocurricular.html';
+            return;
+          }
+
+          const match = findClubMatch(raw);
+          if (match) {
+            // Found a specific club match - go to that page
+            location.href = match.page + '?search=' + encodeURIComponent(raw);
+          } else {
+            // No specific match - search all pages by opening cocurricular with search
+            // The search will be passed and if not found there, user can check other pages
+            // Better approach: try searching across all three pages
+            const query = encodeURIComponent(raw);
+
+            // Open cocurricular first (most clubs are here)
+            // If no results there, the user can manually check other pages
+            // OR we could enhance to try multiple pages
+            location.href = 'cocurricular.html?search=' + query;
+          }
+        }
+      });
+    })();
+
+    // Trending Clubs Carousel
+    (function(){
+      let currentSlide = 0;
+      const track = document.getElementById('carouselTrack');
+      const slides = track.querySelectorAll('.carousel-slide');
+      const totalSlides = slides.length;
+      const indicatorsContainer = document.getElementById('carouselIndicators');
+      let autoRotateInterval;
+      let isPaused = false;
+
+      // Create indicators
+      for(let i = 0; i < totalSlides; i++) {
+        const indicator = document.createElement('div');
+        indicator.className = 'indicator' + (i === 0 ? ' active' : '');
+        indicator.onclick = () => goToSlide(i);
+        indicatorsContainer.appendChild(indicator);
+      }
+
+      function updateCarousel() {
+        track.style.transform = `translateX(-${currentSlide * 100}%)`;
+
+        // Update indicators
+        const indicators = indicatorsContainer.querySelectorAll('.indicator');
+        indicators.forEach((ind, idx) => {
+          ind.classList.toggle('active', idx === currentSlide);
+        });
+      }
+
+      function goToSlide(index) {
+        currentSlide = index;
+        updateCarousel();
+        resetAutoRotate();
+      }
+
+      window.moveCarousel = function(direction) {
+        currentSlide = (currentSlide + direction + totalSlides) % totalSlides;
+        updateCarousel();
+        resetAutoRotate();
+      };
+
+      function autoRotate() {
+        if (!isPaused) {
+          currentSlide = (currentSlide + 1) % totalSlides;
+          updateCarousel();
+        }
+      }
+
+      function startAutoRotate() {
+        autoRotateInterval = setInterval(autoRotate, 4000);
+      }
+
+      function resetAutoRotate() {
+        clearInterval(autoRotateInterval);
+        startAutoRotate();
+      }
+
+      // Pause on hover
+      const carouselContainer = document.querySelector('.carousel-container');
+      carouselContainer.addEventListener('mouseenter', () => {
+        isPaused = true;
+      });
+      carouselContainer.addEventListener('mouseleave', () => {
+        isPaused = false;
+      });
+
+      // Start auto-rotation
+      startAutoRotate();
+    })();
+  </script>
+</body>
+</html>

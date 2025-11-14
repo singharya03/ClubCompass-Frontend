@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login / Sign Up | ClubCompass</title>
+  <style>
+    /* Base layout / overflow protection */
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      height: 100%;
+    }
+
+    /* ===== Typography & Colors ===== */
+    :root{
+      --bg-a: #000000;
+      --bg-b: #8B0000;
+      --muted: rgba(255,255,255,0.85);
+      --glass: rgba(0,0,0,0.4);
+      --accent: #ffffff;
+      --button-border: rgba(255,255,255,0.9);
+      --radius: 20px;
+      --font: "Poppins", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font);
+      background: linear-gradient(135deg, var(--bg-a), var(--bg-b));
+      color: white;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      min-height:100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ===== Custom Scrollbar ===== */
+    /* Webkit browsers (Chrome, Safari, Edge) */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0,0,0,0.3);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, var(--bg-b), rgba(139,0,0,0.6));
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--bg-b);
+    }
+    /* Firefox */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--bg-b) rgba(0,0,0,0.3);
+    }
+
+    /* ===== Auth Container ===== */
+    .auth-container {
+      width: 90%;
+      max-width: 450px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+      backdrop-filter: blur(10px);
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 40px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+      box-sizing: border-box;
+    }
+
+    .logo-wrap {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 20px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.03), rgba(0,0,0,0.12) 40%, rgba(0,0,0,0.6) 100%);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .logo-wrap img {
+      width: 75px;
+      height: 75px;
+      object-fit: contain;
+    }
+
+    .auth-title {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      color: var(--accent);
+    }
+
+    .auth-subtitle {
+      text-align: center;
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 30px;
+    }
+
+    /* ===== Tabs ===== */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .tab {
+      flex: 1;
+      padding: 12px;
+      background: transparent;
+      border: none;
+      color: rgba(255,255,255,0.5);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.3s ease;
+      font-family: var(--font);
+    }
+
+    .tab:hover {
+      color: rgba(255,255,255,0.8);
+    }
+
+    .tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--bg-b);
+    }
+
+    /* ===== Forms ===== */
+    .form-container {
+      display: none;
+    }
+
+    .form-container.active {
+      display: block;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 15px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 10px;
+      color: white;
+      font-size: 15px;
+      font-family: var(--font);
+      box-sizing: border-box;
+      transition: all 0.3s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    input[type="password"]:focus {
+      outline: none;
+      border-color: var(--bg-b);
+      background: rgba(255,255,255,0.08);
+    }
+
+    input::placeholder {
+      color: rgba(255,255,255,0.4);
+    }
+
+    .error-message {
+      font-size: 13px;
+      color: #ff6b6b;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .error-message.show {
+      display: block;
+    }
+
+    .success-message {
+      font-size: 13px;
+      color: #51cf66;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .success-message.show {
+      display: block;
+    }
+
+    /* ===== Buttons ===== */
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--bg-b), rgba(139,0,0,0.7));
+      border: 1px solid var(--button-border);
+      border-radius: 10px;
+      color: var(--accent);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: var(--font);
+      margin-top: 10px;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(139,0,0,0.4);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .forgot-password {
+      text-align: right;
+      margin-top: 10px;
+    }
+
+    .forgot-password a {
+      color: var(--muted);
+      font-size: 13px;
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+
+    .forgot-password a:hover {
+      color: var(--accent);
+    }
+
+    .back-home {
+      text-align: center;
+      margin-top: 25px;
+      padding-top: 25px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .back-home a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.3s ease;
+    }
+
+    .back-home a:hover {
+      color: var(--accent);
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 768px) {
+      .auth-container {
+        padding: 30px 20px;
+      }
+
+      .auth-title {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="auth-container">
+    <!-- Logo -->
+    <div class="logo-wrap">
+      <img src="logo.png" alt="ClubCompass Logo">
+    </div>
+
+    <!-- Title -->
+    <h1 class="auth-title">ClubCompass</h1>
+    <p class="auth-subtitle">BMSCE Student Portal</p>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('login')">Login</button>
+      <button class="tab" onclick="switchTab('signup')">Sign Up</button>
+    </div>
+
+    <!-- Login Form -->
+    <div id="loginForm" class="form-container active">
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" placeholder="yourname@bmsce.ac.in" required>
+          <span class="error-message" id="loginEmailError"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter your password" required>
+          <span class="error-message" id="loginPasswordError"></span>
+        </div>
+
+        <button type="submit" class="btn-submit">Login</button>
+
+        <div class="forgot-password">
+          <a href="#">Forgot password?</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Sign Up Form -->
+    <div id="signupForm" class="form-container">
+      <form onsubmit="handleSignup(event)">
+        <div class="form-group">
+          <label for="signupName">Full Name</label>
+          <input type="text" id="signupName" placeholder="Enter your full name" required>
+          <span class="error-message" id="signupNameError"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="signupEmail">Email (BMSCE Only)</label>
+          <input type="email" id="signupEmail" placeholder="yourname@bmsce.ac.in" required>
+          <span class="error-message" id="signupEmailError"></span>
+          <span class="success-message" id="signupEmailSuccess"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="signupPassword">Password</label>
+          <input type="password" id="signupPassword" placeholder="Create a strong password" required>
+          <span class="error-message" id="signupPasswordError"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="signupConfirmPassword">Confirm Password</label>
+          <input type="password" id="signupConfirmPassword" placeholder="Re-enter your password" required>
+          <span class="error-message" id="signupConfirmPasswordError"></span>
+        </div>
+
+        <button type="submit" class="btn-submit">Create Account</button>
+      </form>
+    </div>
+
+    <!-- Back to Home -->
+    <div class="back-home">
+      <a href="index.html">← Back to Home</a>
+    </div>
+  </div>
+
+  <script>
+    // Tab Switching
+    function switchTab(tab) {
+      const loginForm = document.getElementById('loginForm');
+      const signupForm = document.getElementById('signupForm');
+      const tabs = document.querySelectorAll('.tab');
+
+      tabs.forEach(t => t.classList.remove('active'));
+
+      if (tab === 'login') {
+        loginForm.classList.add('active');
+        signupForm.classList.remove('active');
+        tabs[0].classList.add('active');
+      } else {
+        signupForm.classList.add('active');
+        loginForm.classList.remove('active');
+        tabs[1].classList.add('active');
+      }
+
+      // Clear all error messages
+      clearErrors();
+    }
+
+    // Clear all error messages
+    function clearErrors() {
+      document.querySelectorAll('.error-message').forEach(el => {
+        el.classList.remove('show');
+        el.textContent = '';
+      });
+      document.querySelectorAll('.success-message').forEach(el => {
+        el.classList.remove('show');
+        el.textContent = '';
+      });
+    }
+
+    // Email validation for BMSCE domain
+    function validateBMSCEEmail(email) {
+      const emailRegex = /^[a-zA-Z0-9._-]+@bmsce\.ac\.in$/;
+      return emailRegex.test(email);
+    }
+
+    // Password strength validation
+    function validatePassword(password) {
+      return password.length >= 6;
+    }
+
+    // Handle Login
+    function handleLogin(event) {
+      event.preventDefault();
+      clearErrors();
+
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      let hasError = false;
+
+      // Validate email domain
+      if (!validateBMSCEEmail(email)) {
+        document.getElementById('loginEmailError').textContent = 'Please use your BMSCE email (@bmsce.ac.in)';
+        document.getElementById('loginEmailError').classList.add('show');
+        hasError = true;
+      }
+
+      // Validate password
+      if (!password) {
+        document.getElementById('loginPasswordError').textContent = 'Password is required';
+        document.getElementById('loginPasswordError').classList.add('show');
+        hasError = true;
+      }
+
+      if (hasError) return;
+
+      // Simulate login (replace with actual authentication)
+      console.log('Login attempt:', { email, password });
+      alert('Login functionality will be integrated with backend.\n\nEmail: ' + email);
+
+      // Redirect to index.html after successful login
+      // window.location.href = 'index.html';
+    }
+
+    // Handle Sign Up
+    function handleSignup(event) {
+      event.preventDefault();
+      clearErrors();
+
+      const name = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const password = document.getElementById('signupPassword').value;
+      const confirmPassword = document.getElementById('signupConfirmPassword').value;
+
+      let hasError = false;
+
+      // Validate name
+      if (name.length < 2) {
+        document.getElementById('signupNameError').textContent = 'Please enter your full name';
+        document.getElementById('signupNameError').classList.add('show');
+        hasError = true;
+      }
+
+      // Validate email domain
+      if (!validateBMSCEEmail(email)) {
+        document.getElementById('signupEmailError').textContent = 'Only BMSCE emails (@bmsce.ac.in) are allowed';
+        document.getElementById('signupEmailError').classList.add('show');
+        hasError = true;
+      } else {
+        document.getElementById('signupEmailSuccess').textContent = '✓ Valid BMSCE email';
+        document.getElementById('signupEmailSuccess').classList.add('show');
+      }
+
+      // Validate password strength
+      if (!validatePassword(password)) {
+        document.getElementById('signupPasswordError').textContent = 'Password must be at least 6 characters';
+        document.getElementById('signupPasswordError').classList.add('show');
+        hasError = true;
+      }
+
+      // Validate password match
+      if (password !== confirmPassword) {
+        document.getElementById('signupConfirmPasswordError').textContent = 'Passwords do not match';
+        document.getElementById('signupConfirmPasswordError').classList.add('show');
+        hasError = true;
+      }
+
+      if (hasError) return;
+
+      // Simulate signup (replace with actual registration)
+      console.log('Signup attempt:', { name, email, password });
+      alert('Account created successfully!\n\nName: ' + name + '\nEmail: ' + email + '\n\nYou can now login.');
+
+      // Switch to login tab after successful signup
+      switchTab('login');
+      document.getElementById('loginEmail').value = email;
+    }
+
+    // Real-time email validation for signup
+    document.getElementById('signupEmail')?.addEventListener('input', function(e) {
+      const email = e.target.value.trim();
+      const errorEl = document.getElementById('signupEmailError');
+      const successEl = document.getElementById('signupEmailSuccess');
+
+      if (email && validateBMSCEEmail(email)) {
+        errorEl.classList.remove('show');
+        successEl.textContent = '✓ Valid BMSCE email';
+        successEl.classList.add('show');
+      } else if (email) {
+        successEl.classList.remove('show');
+        errorEl.textContent = 'Only BMSCE emails (@bmsce.ac.in) are allowed';
+        errorEl.classList.add('show');
+      } else {
+        errorEl.classList.remove('show');
+        successEl.classList.remove('show');
+      }
+    });
+  </script>
+
+</body>
+</html>

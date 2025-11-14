@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Department Clubs | ClubCompass</title>
+  <style>
+    :root{
+      --bg: #070707;
+      --card-bg: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      --accent: #e50914;
+      --muted: rgba(255,255,255,0.7);
+      --glass: rgba(255,255,255,0.03);
+      --radius: 10px;
+      --ff: "Poppins", sans-serif;
+    }
+    html,body{height:100%; margin:0; font-family:var(--ff); background: linear-gradient(180deg,#000,#0b0b0b); color:#fff;}
+    header{position:sticky; top:0; z-index:40; display:flex; align-items:center; justify-content:space-between; padding:12px 20px; background: rgba(0,0,0,0.4); backdrop-filter: blur(6px); border-bottom:1px solid rgba(255,255,255,0.03);}
+    .logo{display:flex; gap:12px; align-items:center; font-weight:700;}
+    .controls{display:flex; gap:10px; align-items:center;}
+    .controls input{ padding:8px 12px; border-radius:20px; border:none; width:220px; background: rgba(255,255,255,0.06); color:#fff; }
+
+    main{ padding:28px; max-width:1200px; margin:0 auto; }
+
+    .section-title{ font-size:20px; margin-bottom:18px; display:flex; align-items:center; gap:12px; }
+    .hint{ color:var(--muted); font-size:13px; margin-left:12px; }
+
+    /* Netflix-style grid */
+    .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap:16px; }
+    .card{ background:var(--card-bg); border-radius:var(--radius); overflow:hidden; cursor:pointer; transition:transform .18s ease, box-shadow .18s ease; display:flex; flex-direction:column; min-height:300px; justify-content:flex-end; }
+    .card:hover{ transform: translateY(-8px) scale(1.02); box-shadow: 0 18px 40px rgba(0,0,0,0.6); }
+
+    .poster{ height:180px; background: linear-gradient(180deg, rgba(80,80,80,0.18), rgba(0,0,0,0.2)); display:flex; align-items:center; justify-content:center; font-size:46px; font-weight:700; color:rgba(255,255,255,0.9); overflow:hidden;}
+    .poster img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+    .card-body{ padding:12px; }
+    .club-name{ font-size:15px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .club-sub{ font-size:13px; color:var(--muted); margin-top:6px; }
+
+    /* Modal */
+    .modal-backdrop{ position:fixed; inset:0; background: rgba(0,0,0,0.7); display:none; align-items:center; justify-content:center; z-index:60; padding:24px; }
+    .modal{ width:100%; max-width:880px; background: linear-gradient(180deg,#0f0f0f,#080808); border-radius:12px; padding:20px; box-shadow: 0 20px 60px rgba(0,0,0,0.8); color:white; overflow:auto; max-height:90vh; }
+    .modal .top{ display:flex; gap:20px; align-items:flex-start; }
+    .modal .poster-lg{ width:200px; height:120px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:40px; background: rgba(255,255,255,0.03); flex-shrink:0; overflow:hidden; }
+    .modal .poster-lg img{ width:100%; height:100%; object-fit:cover; display:block; border-radius:8px; }
+    .modal h2{ margin:0; font-size:22px; }
+    .modal p{ line-height:1.6; color:rgba(255,255,255,0.92); }
+    .close-btn{ background:transparent; border:1px solid rgba(255,255,255,0.08); color:white; padding:8px 14px; border-radius:10px; cursor:pointer; }
+
+    @media (max-width:600px){
+      .controls input{ width:160px; }
+      .poster{ font-size:36px; height:150px; }
+      .card{ min-height:240px; }
+      .modal .top{ flex-direction:column; align-items:center; text-align:center; }
+      .modal .poster-lg{ width:140px; height:100px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo"><img src="logo.png" alt="logo" style="width:36px;height:36px;border-radius:8px;"> ClubCompass — Department Clubs</div>
+    <div class="controls">
+      <input id="search" placeholder="Search department clubs (try 'CodeIO')" />
+      <button onclick="location.href='index.html'">Back</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="section-title">
+      <div style="font-size:16px;">Department Clubs</div>
+      <div style="margin-left:auto; color:rgba(255,255,255,0.6); font-size:13px;">Only department-level clubs listed here. Descriptions from uploaded club_overview PDF.</div>
+    </div>
+
+    <div id="grid" class="grid" aria-live="polite"></div>
+  </main>
+
+  <!-- Modal -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal" role="document">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+        <div style="display:flex; gap:12px; align-items:center;">
+          <div id="modalPoster" class="poster-lg"></div>
+          <div>
+            <h2 id="modalTitle">Club Title</h2>
+            <div id="modalTagline" style="color:rgba(255,255,255,0.65); font-size:13px; margin-top:6px;">Short tagline</div>
+          </div>
+        </div>
+        <div>
+          <button id="closeModal" class="close-btn">Close</button>
+        </div>
+      </div>
+
+      <hr style="border:none; margin:14px 0; height:1px; background:rgba(255,255,255,0.04);">
+
+      <div class="top">
+        <div style="flex:1 1 60%;">
+          <h3 style="margin-top:0">Overview</h3>
+          <p id="modalOverview">Short overview of the club. This is a place for mission, activities, and who should join.</p>
+
+          <div style="margin-top:16px;">
+            <h3>Contacts</h3>
+            <div id="modalContacts" style="display:flex; gap:12px; flex-wrap:wrap;"></div>
+          </div>
+        </div>
+
+        <div style="flex:1 1 35%;">
+          <h3>Quick Info</h3>
+          <p id="modalExtra" style="color:rgba(255,255,255,0.85);"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Department clubs list (IDs used for optional images: images/<id>.jpg)
+    // Descriptions below were taken from the uploaded PDF club_overview. :contentReference[oaicite:1]{index=1}
+    const deptClubs = [
+      {
+        id: "codeio",
+        name: "<CodeIO/>",
+        tagline: "CSE technical community",
+        overview: "A technical community in the CSE department focused on technical upskilling through hackathons, workshops, coding sessions, R&D activities and development projects such as web applications.",
+        faculty: { name: "Namratha M — 9986503668" },
+        students: [
+          { name: "Navneeth K S — 9901177591" },
+          { name: "Navaneeth V N — +91 8867523334" }
+        ]
+      },
+      {
+        id: "protocol",
+        name: "PROTOCOL",
+        tagline: "CSE departmental club",
+        overview: "The CSE departmental club focused on technical skill development. It conducts workshops, talks, competitions, and Protocol Day to enhance problem-solving and conceptual understanding in computer science.",
+        faculty: { name: "Dr. ASHA G. R — 8453844905" },
+        students: [
+          { name: "ADIKAR CHARVI SREE TEJA — 8296106092" },
+          { name: "ADITHYA PILLAI — 7019209517" }
+        ]
+      },
+      {
+        id: "aquila",
+        name: "Aquila",
+        tagline: "Aeromodelling & aerospace",
+        overview: "Aquila Aerospace is the student club of the department of aerospace engineering. It conducts technical and non-technical events for students and aerospace enthusiasts, encouraging the spirit of elevate, lift, fly.",
+        faculty: { name: "Dr. Chethana K Y — 9449149353" },
+        students: [
+          { name: "Charanyashree S — 9035990537" },
+          { name: "Khushi Yelwal — 9916887345" }
+        ]
+      },
+      {
+        id: "dsync",
+        name: "DSync",
+        tagline: "Data science & analytics",
+        overview: "The first data science club at BMSCE aimed at building strong coding, analytical and collaborative skills among data science enthusiasts.",
+        faculty: { name: "Dr. Sindhu K — 9886118554" },
+        students: [
+          { name: "Manoj R — 8660489766" },
+          { name: "Akshat Agarwal — 9871285905" }
+        ]
+      },
+      {
+        id: "elsoc",
+        name: "ELSOC",
+        tagline: "Electronics & VLSI community",
+        overview: "The student community of the ECE department conducting workshops and events to inspire innovation in VLSI, robotics, AI and other advanced technology domains.",
+        faculty: { name: "Dr. Archana H R — 9538844314" },
+        students: [
+          { name: "Skandha S Bhat — 9738857269" },
+          { name: "Sonali Ghode — 9945751083" }
+        ]
+      },
+      
+      {
+        id: "iseclub",
+        name: "ISE STUDENT CLUB",
+        tagline: "ISE student community",
+        overview: "A collaborative student-run club promoting holistic development, peer learning and community-building activities in the ISE department.",
+        faculty: { name: "Gururaj H S — 9980677580" },
+        students: [
+          { name: "Ayush Choudhary — 9606368471" },
+          { name: "Chaya — 8197418847" }
+        ]
+      },
+      {
+        id: "synapse",
+        name: "Synapse",
+        tagline: "Biotech students' association",
+        overview: "The first biotechnology students' association supporting academic and career growth through workshops, quizzes, themed events, hands-on training and community building among young scientists and innovators.",
+        faculty: { name: "Mr. Pradeep — 9980026114" },
+        students: [
+          { name: "Dhriti Mallika Satyanarayana — 9916640077" },
+          { name: "Likitha V — 7760708216" }
+        ]
+      },
+      {
+        id: "eeea",
+        name: "EEE Association",
+        tagline: "Electrical & Electronics community",
+        overview: "A community for students interested in electrical and electronics engineering, organizing workshops, seminars and industrial visits to strengthen learning and innovation.",
+        faculty: { name: "Dr. Padmavathi K — 9845765048" },
+        students: [
+          { name: "Gnaneshwari S — 9036872779" },
+          { name: "Manoj S — 9591892835" }
+        ]
+      },
+      {
+        id: "varaince",
+        name: "VarAInce",
+        tagline: "AI & Data Science community",
+        overview: "A community centered around artificial intelligence and data science that runs seminars, hands-on sessions, hackathons and mentorship for aspiring AI/DS professionals.",
+        faculty: { name: "Shruthi K R — 9886944976" },
+        students: [
+          { name: "Ibadur Rahman R — 6360424546" }
+        ]
+      },
+      {
+        id: "gradient",
+        name: "Gradient",
+        tagline: "AI/ML / AIML club",
+        overview: "The AIML club of BMSCE providing real-world project exposure and skill-building in artificial intelligence and application-based learning.",
+        faculty: { name: "Prof. Sonia L — 9606292759" },
+        students: [
+          { name: "Deeksha Jayanth — 9606267888" },
+          { name: "Shreevatsa K B N — 9019883223" }
+        ]
+      }
+    ];
+
+    // render grid
+    const grid = document.getElementById('grid');
+    const searchEl = document.getElementById('search');
+
+    function renderGrid(list){
+      grid.innerHTML = '';
+      if(!list.length){
+        grid.innerHTML = '<div style="color:rgba(255,255,255,0.6); grid-column:1/-1">No department clubs found.</div>';
+        return;
+      }
+      list.forEach(club => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.tabIndex = 0;
+        card.setAttribute('data-id', club.id);
+
+        const poster = document.createElement('div');
+        poster.className = 'poster';
+        const img = document.createElement('img');
+        img.src = `images/${club.id}.jpg`;
+        img.alt = club.name;
+        img.onload = () => { poster.appendChild(img); };
+        img.onerror = () => {
+          poster.textContent = club.name.split(' ').slice(0,2).map(s=>s[0]).join('').toUpperCase();
+        };
+
+        const body = document.createElement('div');
+        body.className = 'card-body';
+        const title = document.createElement('div');
+        title.className = 'club-name';
+        title.textContent = club.name;
+        const sub = document.createElement('div');
+        sub.className = 'club-sub';
+        sub.textContent = club.tagline || '';
+
+        body.appendChild(title);
+        body.appendChild(sub);
+        card.appendChild(poster);
+        card.appendChild(body);
+
+        // click to open modal
+        card.addEventListener('click', () => openModal(club));
+        card.addEventListener('keydown', (e) => { if(e.key === 'Enter') openModal(club); });
+
+        grid.appendChild(card);
+      });
+    }
+
+    // modal elements
+    const backdrop = document.getElementById('modalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalOverview = document.getElementById('modalOverview');
+    const modalContacts = document.getElementById('modalContacts');
+    const modalPoster = document.getElementById('modalPoster');
+    const modalTagline = document.getElementById('modalTagline');
+    const modalExtra = document.getElementById('modalExtra');
+    const closeModalBtn = document.getElementById('closeModal');
+
+    function openModal(club) {
+      modalTitle.textContent = club.name;
+      modalOverview.textContent = club.overview || "No overview available.";
+      modalPoster.innerHTML = '';
+      const img = document.createElement('img');
+      img.src = `images/${club.id}.jpg`;
+      img.alt = club.name;
+      img.onload = () => { modalPoster.appendChild(img); };
+      img.onerror = () => {
+        modalPoster.textContent = club.name.split(' ').slice(0,2).map(s=>s[0]).join('').toUpperCase();
+      }
+
+      modalTagline.textContent = club.tagline || '';
+      modalExtra && (modalExtra.innerHTML = `
+        <strong>Faculty:</strong> ${formatFaculty(club.faculty)}<br>
+        <strong>Students:</strong> ${club.students && club.students.length ? club.students.map(s=>s.name).join(', ') : 'N/A'}
+      `);
+
+      // contacts
+      modalContacts.innerHTML = '';
+      const addContact = (who, info) => {
+        const c = document.createElement('div');
+        c.className = 'contact-card';
+        c.style = 'background:' + 'rgba(255,255,255,0.03); padding:8px 10px; border-radius:8px; min-width:160px;';
+        c.innerHTML = `<strong style="font-size:13px">${who}</strong><div style="font-size:13px; margin-top:6px;">
+          ${escapeHtml(info.name || '')}
+        </div>`;
+        modalContacts.appendChild(c);
+      };
+      if(club.faculty) addContact('Faculty', club.faculty);
+      if(club.students && club.students.length) club.students.forEach((s,i) => addContact('Student ' + (i+1), s));
+
+      backdrop.style.display = 'flex';
+      backdrop.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function formatFaculty(f){
+      if(!f) return 'N/A';
+      return f.name || '';
+    }
+
+    function closeModal(){
+      backdrop.style.display = 'none';
+      backdrop.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+    closeModalBtn.addEventListener('click', closeModal);
+    backdrop.addEventListener('click', (e) => { if(e.target === backdrop) closeModal(); });
+    document.addEventListener('keydown', (e)=> { if(e.key === 'Escape') closeModal(); });
+
+    function escapeHtml(s){
+      if(!s) return '';
+      return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+    }
+
+    // search filter
+    searchEl.addEventListener('input', () => {
+      const q = searchEl.value.trim().toLowerCase();
+      const filtered = deptClubs.filter(c => (c.name + ' ' + c.tagline + ' ' + c.overview).toLowerCase().includes(q));
+      renderGrid(filtered);
+    });
+
+    // handle global search param from index.html?search=...
+    const params = new URLSearchParams(location.search);
+    if(params.get('search')){
+      searchEl.value = params.get('search');
+      const q = searchEl.value.trim().toLowerCase();
+      const filtered = deptClubs.filter(c => (c.name + ' ' + c.tagline + ' ' + c.overview).toLowerCase().includes(q));
+      renderGrid(filtered);
+    } else {
+      // initial render
+      renderGrid(deptClubs);
+    }
+
+    // If recommend param present, auto-open that club's modal
+    const recommended = params.get('recommend');
+    if(recommended){
+      setTimeout(()=>{
+        const club = deptClubs.find(c => c.id === recommended);
+        if(club) openModal(club);
+      }, 250);
+    }
+  </script>
+</body>
+</html>
